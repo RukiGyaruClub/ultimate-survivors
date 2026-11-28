@@ -1356,5 +1356,211 @@ studentSection.querySelectorAll(".student-copy")
 })();
 </script>
 
+<style>
+.ehandbook-nav {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  background: rgba(12, 12, 16, 0.97);
+  border-top: 1px solid #ff318b;
+  border-bottom: 3px solid #ff318b;
+  box-shadow: 0 5px 20px #0009;
+  padding: 15px 20px;
+  backdrop-filter: blur(12px);
+}
+
+.ehandbook-inner {
+  max-width: 1200px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.ehandbook-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ehandbook-brand img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.ehandbook-title {
+  color: #ff318b;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 21px;
+  letter-spacing: 2px;
+}
+
+.ehandbook-subtitle {
+  color: #aaa;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.ehandbook-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ehandbook-button {
+  background: #21151d;
+  border: 1px solid #663049;
+  color: white;
+  padding: 11px 14px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.ehandbook-button:hover {
+  background: #ff318b;
+  color: #000;
+  border-color: #ff318b;
+  box-shadow: 0 0 15px #ff318b88;
+}
+
+.ehandbook-status {
+  color: #83df9c;
+  font-size: 10px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+@media(max-width: 900px) {
+  .ehandbook-inner {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ehandbook-button {
+    padding: 9px;
+    font-size: 10px;
+  }
+
+  .ehandbook-status {
+    display: none;
+  }
+}
+</style>
+
+<script>
+(() => {
+  if (document.querySelector(".ehandbook-nav")) return;
+
+  const handbook = document.createElement("nav");
+
+  handbook.className = "ehandbook-nav";
+
+  handbook.innerHTML = `
+    <div class="ehandbook-inner">
+
+      <div class="ehandbook-brand">
+        <img src="./pngaaa.com-1409296.png"
+             alt="Monokuma">
+
+        <div>
+          <div class="ehandbook-title">
+            E-HANDBOOK
+          </div>
+
+          <div class="ehandbook-subtitle">
+            HOPE'S PEAK ACADEMY
+          </div>
+        </div>
+      </div>
+
+      <div class="ehandbook-buttons">
+
+        <button class="ehandbook-button"
+          data-target="home">
+          ⌂ HOME
+        </button>
+
+        <button class="ehandbook-button"
+          data-target="#leaderboard">
+          🏆 CLASSIFICA
+        </button>
+
+        <button class="ehandbook-button"
+          data-target="#ultimate-rank-guide">
+          ★ RANGHI
+        </button>
+
+        <button class="ehandbook-button"
+          data-target="#ultimate-students">
+          🎓 SUPER LICEALI
+        </button>
+
+        <button class="ehandbook-button"
+          data-target=".monokuma-message">
+          🐻 MONOKUMA
+        </button>
+
+        <button class="ehandbook-button"
+          data-target=".rules">
+          ▤ REGOLAMENTO
+        </button>
+
+      </div>
+
+      <div class="ehandbook-status">
+        ● E-HANDBOOK
+      </div>
+
+    </div>
+  `;
+
+  document.body.prepend(handbook);
+
+  handbook.querySelectorAll(".ehandbook-button")
+    .forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        const target = button.dataset.target;
+
+        if (target === "home") {
+          window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+          });
+          return;
+        }
+
+        let section = document.querySelector(target);
+
+        if (!section) return;
+
+        if (target === "#leaderboard") {
+          section = section.closest("section") || section;
+        }
+
+        const position =
+          section.getBoundingClientRect().top
+          + window.scrollY
+          - handbook.offsetHeight
+          - 20;
+
+        window.scrollTo({
+          top: Math.max(0, position),
+          behavior: "smooth"
+        });
+
+      });
+
+    });
+})();
+</script>
+
 </body>
 </html>
