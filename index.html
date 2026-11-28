@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Survivors | Ruki-wan</title>
+
+<style>
+:root {
+  --pink: #ff65a5;
+  --light-pink: #ffb5d6;
+  --dark: #100c12;
+  --panel: #211620;
+  --border: #603048;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: white;
+  font-family: Arial, sans-serif;
+  background: repeating-linear-gradient(
+    135deg, #100c12 0px, #100c12 30px,
+    #180f19 30px, #180f19 60px
+  );
+}
+
+header {
+  text-align: center;
+  padding: 65px 20px 40px;
+  border-bottom: 4px solid var(--pink);
+  background: linear-gradient(#301525, #100c12);
+}
+
+.brand {
+  color: var(--light-pink);
+  letter-spacing: 4px;
+  font-size: 13px;
+}
+
+h1 {
+  font-size: clamp(36px, 8vw, 85px);
+  font-style: italic;
+  color: var(--pink);
+  margin: 20px 0 5px;
+  text-shadow: 4px 4px #000;
+}
+
+h2 {
+  color: var(--pink);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  font-size: 23px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 30px 18px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-bottom: 4px solid var(--pink);
+  padding: 20px 8px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 35px;
+  color: var(--pink);
+}
+
+section {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  margin-top: 25px;
+  padding: 25px;
+}
+
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.place {
+  flex: 1;
+  max-width: 220px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.avatar {
+  font-size: 35px;
+  margin: 12px;
+}
+
+.platform {
+  background: linear-gradient(#4a2440, #281523);
+  border: 2px solid var(--pink);
+  padding: 15px 5px;
+  margin-top: 12px;
+  font-size: 30px;
+  font-weight: bold;
+  color: var(--light-pink);
+}
+
+.first .platform { height: 145px; }
+.second .platform { height: 110px; }
+.third .platform { height: 85px; }
+
+.first .platform {
+  border-color: #ffda78;
+  color: #ffda78;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  background: var(--pink);
+  color: #100c12;
+  padding: 12px;
+  text-align: left;
+}
+
+td {
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.empty {
+  text-align: center;
+  color: var(--light-pink);
+  padding: 35px 10px;
+}
+
+.rules {
+  line-height: 1.8;
+}
+
+footer {
+  text-align: center;
+  padding: 35px 15px;
+  color: var(--light-pink);
+  border-top: 2px solid var(--pink);
+  font-size: 13px;
+}
+
+@media(max-width: 600px) {
+  section { padding: 15px; }
+  .stat { font-size: 12px; }
+  .stat strong { font-size: 27px; }
+  th, td { font-size: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    ✦ RUKI-WAN'S GYARU CLUB ✦
+  </div>
+  <h1>PUNISHMENT TIME</h1>
+  <div class="subtitle">ULTIMATE SURVIVORS</div>
+  <p>HALL OF FAME — HOPE VS. DESPAIR</p>
+</header>
+
+<main>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="players">—</strong>
+      GIOCATORI
+    </div>
+    <div class="stat">
+      <strong id="wins">—</strong>
+      VITTORIE GIOCATORI
+    </div>
+    <div class="stat">
+      <strong id="losses">—</strong>
+      SCONFITTE GIOCATORI
+    </div>
+  </div>
+
+  <section>
+    <h2 style="text-align:center">
+      ♛ TOP 3 SURVIVORS ♛
+    </h2>
+
+    <div class="podium">
+      <div class="place second">
+        <div class="avatar">🥈</div>
+        <div id="second-name">???</div>
+        <div id="second-points">— PT</div>
+        <div class="platform">#2</div>
+      </div>
+
+      <div class="place first">
+        <div class="avatar">👑</div>
+        <div id="first-name">???</div>
+        <div id="first-points">— PT</div>
+        <div class="platform">#1</div>
+      </div>
+
+      <div class="place third">
+        <div class="avatar">🥉</div>
+        <div id="third-name">???</div>
+        <div id="third-points">— PT</div>
+        <div class="platform">#3</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>🏆 Classifica generale</h2>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Giocatore</th>
+            <th>Partite</th>
+            <th>Vittorie</th>
+            <th>Sconfitte</th>
+            <th>PT</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard">
+          <tr>
+            <td colspan="6" class="empty">
+              Classifica in preparazione...
+              <br><br>
+              Monokuma is waiting for you!
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="rules">
+    <h2>⚠ How to play</h2>
+    <p>Benvenuto nella Hall of Fame del Gyaru Club!</p>
+    <p>Partecipa alle bossfight contro Monokuma
+    durante le live di Ruki-wan su Twitch.</p>
+    <p>Sconfiggi Monokuma, conquista punti
+    e scala la classifica degli Ultimate Survivors!</p>
+    <p>Riuscirai a sopravvivere al Punishment Time?</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>LET'S GIVE IT EVERYTHING WE'VE GOT!</p>
+  <p>♡ Ruki-wan's Gyaru Club ♡</p>
+  <p>Fan project inspired by Danganronpa.</p>
+</footer>
+
+</body>
+</html>
