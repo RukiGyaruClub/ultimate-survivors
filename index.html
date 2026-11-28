@@ -1342,5 +1342,19 @@ studentSection.querySelectorAll(".student-copy")
 })();
 </script>
 
+<script>
+(() => {
+  document.querySelectorAll('link[rel="icon"]')
+    .forEach(icon => icon.remove());
+
+  const favicon = document.createElement("link");
+  favicon.rel = "icon";
+  favicon.type = "image/png";
+  favicon.href = "./pngaaa.com-1409296.png";
+
+  document.head.appendChild(favicon);
+})();
+</script>
+
 </body>
 </html>
