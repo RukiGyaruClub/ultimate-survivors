@@ -279,6 +279,87 @@ footer {
   <p>♡ Ruki-wan's Gyaru Club ♡</p>
   <p>Fan project inspired by Danganronpa.</p>
 </footer>
+<script>
+const SUPABASE_URL = "https://rqmnsvztuvsurivnnoiu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_OsT8CtlE2NP9ilmJuqtwtg_HN7sr4_r";
 
+async function loadLeaderboard() {
+  const table = document.getElementById("leaderboard");
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/players?select=username,battles,wins,losses,points&order=points.desc,wins.desc,username.asc",
+      {
+        headers: {
+          apikey: SUPABASE_KEY
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const players = await response.json();
+
+    document.getElementById("players").textContent =
+      players.length;
+
+    document.getElementById("wins").textContent =
+      players.reduce((sum, p) => sum + p.wins, 0);
+
+    document.getElementById("losses").textContent =
+      players.reduce((sum, p) => sum + p.losses, 0);
+
+    ["first", "second", "third"].forEach((place, i) => {
+      const player = players[i];
+
+      document.getElementById(place + "-name").textContent =
+        player ? player.username : "???";
+
+      document.getElementById(place + "-points").textContent =
+        player ? player.points + " PT" : "— PT";
+    });
+
+    table.replaceChildren();
+
+    if (players.length === 0) {
+      const row = table.insertRow();
+      const cell = row.insertCell();
+      cell.colSpan = 6;
+      cell.className = "empty";
+      cell.textContent =
+        "Nessun sopravvissuto... per ora. Monokuma vi aspetta!";
+      return;
+    }
+
+    players.forEach((player, i) => {
+      const row = table.insertRow();
+
+      [
+        i + 1,
+        player.username,
+        player.battles,
+        player.wins,
+        player.losses,
+        player.points
+      ].forEach(value => {
+        row.insertCell().textContent = value;
+      });
+    });
+
+  } catch (error) {
+    console.error(error);
+    table.replaceChildren();
+    const cell = table.insertRow().insertCell();
+    cell.colSpan = 6;
+    cell.className = "empty";
+    cell.textContent = "Classifica temporaneamente non disponibile.";
+  }
+}
+
+loadLeaderboard();
+setInterval(loadLeaderboard, 30000);
+</script>
 </body>
 </html>
