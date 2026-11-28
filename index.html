@@ -2028,5 +2028,454 @@ studentSection.querySelectorAll(".student-copy")
 })();
 </script>
 
+<style>
+.student-download-button {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin-top: 20px;
+  background: #ff318b;
+  border: 2px solid #ff318b;
+  color: #08080b;
+  font-weight: bold;
+  font-size: 13px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.student-download-button:hover {
+  background: #17171d;
+  color: #ff318b;
+  box-shadow: 0 0 20px #ff318b66;
+}
+
+.student-download-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+</style>
+
+<script>
+(() => {
+
+  const result = document.querySelector(
+    "#student-search-result"
+  );
+
+  if (!result) return;
+
+  function loadImage(src) {
+    return new Promise(resolve => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => resolve(null);
+      image.src = src;
+    });
+  }
+
+  async function downloadStudentCard(card) {
+
+    const username = card.querySelector(
+      ".personal-student-name"
+    ).textContent.trim();
+
+    const rankElement = card.querySelector(
+      ".personal-student-rank"
+    );
+
+    const rank = rankElement.textContent.trim();
+
+    const rankColor = getComputedStyle(
+      rankElement
+    ).color;
+
+    const stats = Array.from(
+      card.querySelectorAll(".personal-stat")
+    ).map(stat => ({
+      value: stat.querySelector("strong")
+        .textContent.trim(),
+      label: stat.querySelector("span")
+        .textContent.trim(),
+      color: getComputedStyle(
+        stat.querySelector("strong")
+      ).color
+    }));
+
+    const progress = parseFloat(
+      card.querySelector(".student-progress-fill")
+        .style.width
+    ) || 0;
+
+    const progressInfo = Array.from(
+      card.querySelectorAll(".student-progress-info span")
+    ).map(span => span.textContent.trim());
+
+    const labels = card.querySelectorAll(
+      ".personal-student-label"
+    );
+
+    const nextRank = labels[
+      labels.length - 1
+    ].textContent.trim();
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = 1200;
+    canvas.height = 850;
+
+    const ctx = canvas.getContext("2d");
+
+    const pink = "#ff318b";
+
+    const gradient = ctx.createLinearGradient(
+      0, 0, 1200, 850
+    );
+
+    gradient.addColorStop(0, "#0b0b0e");
+    gradient.addColorStop(1, "#29101f");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 1200, 850);
+
+    // Checkerboard
+
+    for (let y = 0; y < 850; y += 40) {
+      for (let x = 0; x < 1200; x += 40) {
+
+        if ((x / 40 + y / 40) % 2 === 0) {
+          ctx.fillStyle = "#ffffff05";
+          ctx.fillRect(x, y, 40, 40);
+        }
+
+      }
+    }
+
+    // Bordo esterno
+
+    ctx.strokeStyle = pink;
+    ctx.lineWidth = 5;
+    ctx.strokeRect(18, 18, 1164, 814);
+
+    function text(value, x, y, size,
+                  color, align = "left",
+                  font = "Arial") {
+
+      ctx.fillStyle = color;
+      ctx.font = `bold ${size}px ${font}`;
+      ctx.textAlign = align;
+      ctx.fillText(value, x, y);
+
+    }
+
+    function fitText(value, x, y, size,
+                     color, maxWidth) {
+
+      ctx.font = `bold ${size}px Arial`;
+
+      while (
+        ctx.measureText(value).width > maxWidth
+        && size > 12
+      ) {
+        size--;
+        ctx.font = `bold ${size}px Arial`;
+      }
+
+      text(value, x, y, size, color);
+
+    }
+
+    function warningStrip(y) {
+
+      ctx.save();
+
+      ctx.beginPath();
+      ctx.rect(40, y, 1120, 15);
+      ctx.clip();
+
+      ctx.fillStyle = "#09090c";
+      ctx.fillRect(40, y, 1120, 15);
+
+      for (let x = 0; x < 1200; x += 45) {
+
+        ctx.fillStyle = pink;
+
+        ctx.beginPath();
+        ctx.moveTo(x, y + 15);
+        ctx.lineTo(x + 15, y);
+        ctx.lineTo(x + 35, y);
+        ctx.lineTo(x + 20, y + 15);
+        ctx.closePath();
+        ctx.fill();
+
+      }
+
+      ctx.restore();
+
+    }
+
+    function drawContained(image, x, y, w, h) {
+
+      if (!image) return;
+
+      const scale = Math.min(
+        w / image.width,
+        h / image.height
+      );
+
+      const width = image.width * scale;
+      const height = image.height * scale;
+
+      ctx.drawImage(
+        image,
+        x + (w - width) / 2,
+        y + (h - height) / 2,
+        width,
+        height
+      );
+
+    }
+
+    const [academy, monokuma] = await Promise.all([
+
+      loadImage(
+        "./Logo_of_Hope%2527s_Peak.webp"
+      ),
+
+      loadImage(
+        "./pngaaa.com-1409296.png"
+      )
+
+    ]);
+
+    // Intestazione
+
+    drawContained(academy, 55, 40, 100, 100);
+
+    text(
+      "HOPE'S PEAK ACADEMY",
+      180, 83, 40, pink
+    );
+
+    text(
+      "OFFICIAL STUDENT IDENTIFICATION",
+      182, 120, 20, "#bbbbbb"
+    );
+
+    warningStrip(160);
+
+    // Foto Monokuma
+
+    ctx.fillStyle = "#17171d";
+    ctx.fillRect(55, 210, 185, 185);
+
+    ctx.strokeStyle = pink;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(55, 210, 185, 185);
+
+    drawContained(
+      monokuma, 75, 230, 145, 145
+    );
+
+    // Dati studente
+
+    text(
+      "REGISTERED STUDENT",
+      275, 240, 18, "#aaaaaa"
+    );
+
+    fitText(
+      username, 275, 300,
+      52, "#ffffff", 850
+    );
+
+    fitText(
+      rank, 275, 350,
+      29, rankColor, 850
+    );
+
+    text(
+      "● STATUS: REGISTERED",
+      275, 385, 17, "#83df9c"
+    );
+
+    // Statistiche
+
+    stats.forEach((stat, i) => {
+
+      const x = 55 + i * 278;
+
+      ctx.fillStyle = "#17171d";
+      ctx.fillRect(x, 430, 256, 110);
+
+      ctx.fillStyle = pink;
+      ctx.fillRect(x, 537, 256, 3);
+
+      text(
+        stat.value,
+        x + 128, 485,
+        42, stat.color, "center"
+      );
+
+      text(
+        stat.label,
+        x + 128, 520,
+        16, "#bbbbbb", "center"
+      );
+
+    });
+
+    // Progressione rango
+
+    fitText(
+      nextRank, 55, 590,
+      22, "#ffffff", 1090
+    );
+
+    ctx.fillStyle = "#303036";
+    ctx.fillRect(55, 610, 1090, 22);
+
+    ctx.fillStyle = pink;
+
+    ctx.fillRect(
+      55, 610,
+      1090 * Math.max(
+        0, Math.min(100, progress)
+      ) / 100,
+      22
+    );
+
+    text(
+      progressInfo[0] || "",
+      55, 662, 19, "#ffffff"
+    );
+
+    text(
+      progressInfo[1] || "",
+      1145, 662, 19, pink, "right"
+    );
+
+    warningStrip(690);
+
+    // Branding
+
+    text(
+      "RUKI-WAN'S GYARU CLUB",
+      600, 750, 29, pink, "center"
+    );
+
+    text(
+      "ULTIMATE SURVIVORS — HOPE VS. DESPAIR",
+      600, 780, 17, "#cccccc", "center"
+    );
+
+    text(
+      "twitch.tv/rukiwanwan",
+      600, 810, 16, "#ff85b8", "center"
+    );
+
+    // Esportazione PNG
+
+    const blob = await new Promise(resolve => {
+      canvas.toBlob(resolve, "image/png");
+    });
+
+    if (!blob) {
+      throw new Error("Esportazione non riuscita");
+    }
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+      "Ultimate-Student-" +
+      username.toLowerCase().replace(
+        /[^a-z0-9_-]/g, "_"
+      ) +
+      ".png";
+
+    document.body.appendChild(link);
+
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 10000);
+
+  }
+
+  function addDownloadButton() {
+
+    const card = result.querySelector(
+      ".personal-student-card"
+    );
+
+    if (!card) return;
+
+    if (card.querySelector(
+      ".student-download-button"
+    )) return;
+
+    const button = document.createElement("button");
+
+    button.className = "student-download-button";
+    button.type = "button";
+
+    button.textContent = "↓ SCARICA STUDENT ID CARD";
+
+    button.addEventListener("click", async () => {
+
+      button.disabled = true;
+      button.textContent = "GENERAZIONE TESSERA...";
+
+      try {
+
+        await downloadStudentCard(card);
+
+        button.textContent = "✓ PNG GENERATO!";
+
+      } catch (error) {
+
+        button.textContent = "ERRORE — RIPROVA";
+
+        console.error(error);
+
+      } finally {
+
+        setTimeout(() => {
+
+          button.disabled = false;
+
+          button.textContent =
+            "↓ SCARICA STUDENT ID CARD";
+
+        }, 2500);
+
+      }
+
+    });
+
+    card.appendChild(button);
+
+  }
+
+  const observer = new MutationObserver(
+    addDownloadButton
+  );
+
+  observer.observe(result, {
+    childList: true,
+    subtree: true
+  });
+
+  addDownloadButton();
+
+})();
+</script>
+
 </body>
 </html>
