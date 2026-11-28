@@ -1023,5 +1023,276 @@ document.querySelector(".monokuma-message")
   .before(rankGuideSection);
 </script>
 
+<style>
+.student-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 25px;
+}
+
+.student-card {
+  background: linear-gradient(145deg, #202027, #0b0b0e);
+  border: 1px solid var(--student-color);
+  border-left: 5px solid var(--student-color);
+  padding: 20px;
+  text-align: center;
+  transition: 0.25s;
+}
+
+.student-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 15px var(--student-color);
+}
+
+.student-id {
+  color: #aaa;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.student-icon {
+  font-size: 48px;
+  margin: 18px 0;
+}
+
+.student-talent {
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 23px;
+  letter-spacing: 1px;
+  color: var(--student-color);
+}
+
+.student-translation {
+  color: #ddd;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.student-class {
+  color: #aaa;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 15px;
+}
+
+.student-dialogue {
+  color: #ddd;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.6;
+  min-height: 65px;
+}
+
+.student-copy {
+  width: 100%;
+  padding: 12px 5px;
+  border: 1px solid var(--student-color);
+  background: #0b0b0e;
+  color: var(--student-color);
+  font-family: monospace;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.student-copy:hover {
+  background: var(--student-color);
+  color: #000;
+}
+
+.student-notice {
+  font-size: 13px;
+  color: #ff9dc8;
+  line-height: 1.8;
+}
+
+.student-grid .student-card:last-child {
+  grid-column: 2;
+}
+
+@media(max-width: 800px) {
+  .student-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .student-grid .student-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media(max-width: 480px) {
+  .student-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .student-card {
+    padding: 15px;
+  }
+}
+</style>
+
+<script>
+const studentFiles = [
+  {
+    talent: "Ultimate Swordsman",
+    translation: "Super Liceale Spadaccino",
+    className: "warrior",
+    icon: "⚔️",
+    color: "#ff6464",
+    quote: "Una spada non ti salverà dalla disperazione!"
+  },
+  {
+    talent: "Ultimate Archer",
+    translation: "Super Liceale Arciere",
+    className: "ranger",
+    icon: "🏹",
+    color: "#a5db80",
+    quote: "Prendi bene la mira! Sarebbe imbarazzante mancarmi!"
+  },
+  {
+    talent: "Ultimate Magician",
+    translation: "Super Liceale Mago",
+    className: "mage",
+    icon: "🔮",
+    color: "#b78aff",
+    quote: "Abracadabra! Ora fai sparire le tue speranze!"
+  },
+  {
+    talent: "Ultimate Botanist",
+    translation: "Super Liceale Botanico",
+    className: "druid",
+    icon: "🌿",
+    color: "#53d6a0",
+    quote: "Anche i fiori più belli finiscono per appassire!"
+  },
+  {
+    talent: "Ultimate Musician",
+    translation: "Super Liceale Musicista",
+    className: "bard",
+    icon: "🎵",
+    color: "#ff85bd",
+    quote: "Suonami qualcosa di allegro! Magari la tua marcia funebre!"
+  },
+  {
+    talent: "Ultimate Healer",
+    translation: "Super Liceale Guaritore",
+    className: "priest",
+    icon: "✝️",
+    color: "#ffda78",
+    quote: "Quanta speranza! Mi viene quasi la nausea!"
+  },
+  {
+    talent: "Ultimate Occultist",
+    translation: "Super Liceale Occultista",
+    className: "necromancer",
+    icon: "💀",
+    color: "#a3a3cf",
+    quote: "Parli con i morti? Avrai parecchi nuovi amici qui!"
+  }
+];
+
+const studentSection = document.createElement("section");
+
+studentSection.id = "ultimate-students";
+
+studentSection.innerHTML = `
+  <div class="section-code">
+    FILE 05 // REGISTERED STUDENTS
+  </div>
+
+  <h2>◆ Ultimate Student Handbook</h2>
+
+  <p>
+    Benvenuto alla Hope's Peak Academy!
+    Scegli il tuo talento da Super Liceale
+    e affronta il tuo adorabile preside.
+  </p>
+
+  <p class="student-notice">
+    ⚠ Seleziona una classe, copia il comando
+    e incollalo nella chat di Twitch quando
+    viene annunciata una bossfight.
+  </p>
+
+  <div class="student-grid">
+
+    ${studentFiles.map((student, i) => `
+
+      <article class="student-card"
+        style="--student-color:${student.color}">
+
+        <div class="student-id">
+          STUDENT FILE // ${String(i + 1).padStart(3, "0")}
+        </div>
+
+        <div class="student-icon">
+          ${student.icon}
+        </div>
+
+        <div class="student-talent">
+          ${student.talent.toUpperCase()}
+        </div>
+
+        <div class="student-translation">
+          ${student.translation}
+        </div>
+
+        <div class="student-class">
+          CLASS: ${student.className.toUpperCase()}
+        </div>
+
+        <p class="student-dialogue">
+          "${student.quote}"
+          <br>— Monokuma
+        </p>
+
+        <button type="button"
+          class="student-copy"
+          data-command="!join ${student.className}">
+          COPIA: !join ${student.className}
+        </button>
+
+      </article>
+
+    `).join("")}
+
+  </div>
+
+  <p class="rank-guide-quote">
+    "Sette talenti, un solo preside...
+    Che il Killing Game abbia inizio!"
+  </p>
+
+  <div class="warning-strip"></div>
+`;
+
+document.querySelector(".rules").after(studentSection);
+
+studentSection.querySelectorAll(".student-copy")
+  .forEach(button => {
+
+    button.addEventListener("click", async () => {
+
+      const command = button.dataset.command;
+
+      try {
+        await navigator.clipboard.writeText(command);
+
+        button.textContent = "✓ COMANDO COPIATO!";
+
+      } catch (error) {
+        button.textContent = "Copia manualmente: " + command;
+      }
+
+      setTimeout(() => {
+        button.textContent = "COPIA: " + command;
+      }, 2500);
+
+    });
+
+  });
+</script>
+
 </body>
 </html>
