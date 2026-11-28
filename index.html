@@ -805,5 +805,85 @@ document.querySelector(".monokuma-message .dialogue")
   .textContent = '"' + randomQuote + '"';
 </script>
 
+<script>
+function getUltimateRank(points) {
+  if (points >= 5000)
+    return ["Monokuma's Nightmare", "#ff315c"];
+
+  if (points >= 2500)
+    return ["Ultimate Legend", "#ffda78"];
+
+  if (points >= 1000)
+    return ["Ultimate Hope", "#ffffff"];
+
+  if (points >= 500)
+    return ["Ultimate Survivor", "#ff85b8"];
+
+  if (points >= 250)
+    return ["Ultimate Fighter", "#c68aff"];
+
+  if (points >= 100)
+    return ["Ultimate Rookie", "#8ee5a1"];
+
+  if (points >= 50)
+    return ["Hope's Peak Student", "#83cfff"];
+
+  return ["New Student", "#bcbcbc"];
+}
+
+function applyUltimateRanks() {
+  const rows = document.querySelectorAll(
+    "#leaderboard tr"
+  );
+
+  rows.forEach(row => {
+    if (row.cells.length !== 6) return;
+
+    const nameCell = row.cells[1];
+    const points = Number(row.cells[5].textContent);
+
+    if (nameCell.querySelector(".ultimate-rank")) return;
+    if (!Number.isFinite(points)) return;
+
+    const [title, color] = getUltimateRank(points);
+
+    const rank = document.createElement("span");
+
+    rank.className = "ultimate-rank";
+    rank.textContent = "◆ " + title.toUpperCase();
+
+    rank.style.cssText = `
+      display: table;
+      margin-top: 7px;
+      padding: 4px 8px;
+      border: 1px solid ${color};
+      color: ${color};
+      background: #0b0b0e;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      border-radius: 3px;
+      box-shadow: 0 0 8px ${color}33;
+    `;
+
+    nameCell.appendChild(rank);
+  });
+}
+
+const rankObserver = new MutationObserver(
+  applyUltimateRanks
+);
+
+rankObserver.observe(
+  document.getElementById("leaderboard"),
+  {
+    childList: true,
+    subtree: true
+  }
+);
+
+applyUltimateRanks();
+</script>
+
 </body>
 </html>
