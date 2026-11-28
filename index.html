@@ -1294,5 +1294,53 @@ studentSection.querySelectorAll(".student-copy")
   });
 </script>
 
+<style>
+.academy-logo {
+  display: block;
+  width: 130px;
+  max-width: 35%;
+  height: auto;
+  margin: 0 auto 20px;
+  filter: drop-shadow(0 0 12px #ff318b88);
+  transition: 0.3s;
+}
+
+.academy-logo:hover {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 22px #ff318b);
+}
+
+.academy-label {
+  text-align: center;
+  color: #ff318b;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  margin-bottom: 15px;
+}
+</style>
+
+<script>
+(() => {
+  const heading = document.querySelector("h1");
+
+  if (!heading) return;
+  if (document.querySelector(".academy-logo")) return;
+
+  const academyLogo = document.createElement("img");
+
+  academyLogo.src = "./Logo_of_Hope%2527s_Peak.webp";
+  academyLogo.alt = "Hope's Peak Academy";
+  academyLogo.className = "academy-logo";
+
+  const academyLabel = document.createElement("div");
+
+  academyLabel.className = "academy-label";
+  academyLabel.textContent = "HOPE'S PEAK ACADEMY";
+
+  heading.before(academyLogo, academyLabel);
+})();
+</script>
+
 </body>
 </html>
