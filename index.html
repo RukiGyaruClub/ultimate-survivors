@@ -3497,6 +3497,290 @@ studentSection.querySelectorAll(".student-copy")
 
 })();
 </script>
+<style>
+.ultimate-abilities {
+    margin-top: 15px;
+    text-align: left;
+    border: 1px solid #ffffff25;
+    background: #0b0b10;
+    border-radius: 5px;
+}
 
+.ultimate-abilities summary {
+    padding: 13px 8px;
+    cursor: pointer;
+    text-align: center;
+    color: var(--class-color);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    list-style: none;
+}
+
+.ultimate-abilities summary::-webkit-details-marker {
+    display: none;
+}
+
+.ultimate-abilities summary::after {
+    content: " ＋";
+}
+
+.ultimate-abilities[open] summary::after {
+    content: " −";
+}
+
+.ultimate-abilities summary:hover {
+    background: #ffffff10;
+}
+
+.ability-content {
+    padding: 12px;
+    border-top: 1px solid var(--class-color);
+}
+
+.ability-hp {
+    color: #ff6688;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px;
+    background: #ffffff08;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.ability-entry {
+    padding: 12px 9px;
+    margin-bottom: 10px;
+    background: #ffffff06;
+    border-left: 3px solid var(--class-color);
+}
+
+.ability-name {
+    color: var(--class-color);
+    font-weight: bold;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.ability-command {
+    display: inline-block;
+    background: #ffffff10;
+    color: white;
+    font-family: monospace;
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 3px;
+    margin-bottom: 8px;
+}
+
+.ability-description {
+    font-size: 13px;
+    color: #dddddd;
+    line-height: 1.6;
+}
+
+.ability-tip {
+    padding: 10px;
+    color: #ffda78;
+    border: 1px dashed #ffda7855;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ability-file {
+    color: #777;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.student-grid {
+    align-items: start;
+}
+</style>
+
+<script>
+(() => {
+
+const dossiers = {
+
+warrior: {
+    hp: 175,
+    color: "#ff6464",
+    abilities: [
+        ["⚔️ Mortal Strike", "!mortalstrike",
+        "Infligge 28 danni. Se il boss ha meno del 50% della salute, infligge 60 danni."],
+
+        ["💢 Demoralize", "!demoralize",
+        "Riduce del 25% i danni inflitti dal boss per 14 turni."],
+
+        ["🛡️ Protect", "!protect",
+        "Protegge la squadra riducendo i danni ricevuti del 25%, fino a un minimo di 1 danno. Durata: 10 turni."]
+    ],
+    tip: "Proteggi la squadra e conserva Mortal Strike per quando Monokuma è indebolito."
+},
+
+ranger: {
+    hp: 88,
+    color: "#a5db80",
+    abilities: [
+        ["🏹 Power Shot", "!powershot",
+        "Attacco da 35 danni con una meccanica di potenziamento."],
+
+        ["🎯 Strafe", "!strafe",
+        "Infligge 2-3 colpi da 3-4 danni per turno, per 5 turni."],
+
+        ["💥 Weak Spot", "!weakspot",
+        "Infligge 35 danni oppure 80 se viene soddisfatta la condizione di danno sul boss nei precedenti 4 turni."]
+    ],
+    tip: "Coordina gli attacchi con i tuoi compagni per sfruttare i punti deboli del boss."
+},
+
+mage: {
+    hp: 92,
+    color: "#b78aff",
+    abilities: [
+        ["🔥 Fireball", "!fireball",
+        "Infligge 18-23 danni e applica una bruciatura da 5 danni per 5 turni."],
+
+        ["🛡️ Dampen", "!dampen",
+        "Riduce del 50% i danni magici per 10 turni."],
+
+        ["⚡ Lightning", "!lightning",
+        "Infligge 18-68 danni, ma comporta il rischio di danneggiare anche se stessi."]
+    ],
+    tip: "Lightning è rischioso! Assicurati di avere un guaritore in squadra."
+},
+
+druid: {
+    hp: null,
+    color: "#53d6a0",
+    abilities: [
+        ["🐻 Bear", "!bear",
+        "Infligge 30-35 danni fisici. Aumenta del 60% la salute massima e conferisce guarigione per 10 turni."],
+
+        ["🌿 Rejuvenation", "!rejuvenation",
+        "Cura tutti i compagni di 9 HP a ogni turno, per 5 turni."],
+
+        ["🌳 Treant", "!treant",
+        "Evoca un Treant che infligge al boss danni fisici pari al 60% delle cure ricevute dal bersaglio. Durata: 24 turni. Effetto cumulabile."]
+    ],
+    tip: "Combina Treant con le abilità dei guaritori per trasformare le cure in danni."
+},
+
+bard: {
+    hp: 130,
+    color: "#ff85bd",
+    abilities: [
+        ["🎭 Laughter", "!laughter",
+        "Infligge 25-35 danni magici e riduce le difese del boss del 20% per 12 turni."],
+
+        ["🎼 Ode", "!ode",
+        "Concede a un alleato un turno e aumenta i suoi danni del 16% per 4 turni."],
+
+        ["🎵 Song", "!song",
+        "Cura tutti gli alleati di 16-27 HP e aumenta i loro danni del 16% per 4 turni."]
+    ],
+    tip: "Indebolisci Monokuma e potenzia i compagni prima dei loro attacchi."
+},
+
+priest: {
+    hp: 105,
+    color: "#ffda78",
+    abilities: [
+        ["⚡ Smite", "!smite",
+        "Infligge 15-25 danni magici al boss e cura gli alleati di 7-9 HP."],
+
+        ["💚 Heal", "!heal",
+        "Cura il bersaglio di 48-67 HP e tutti gli alleati di 5-7 HP. Può essere utilizzata su se stessi."],
+
+        ["✨ Focus", "!focus",
+        "Aumenta del 32% tutti i danni inflitti dagli alleati per 15 turni."]
+    ],
+    tip: "Usa Focus all'inizio della battaglia e Heal quando un compagno è in pericolo."
+},
+
+necromancer: {
+    hp: 105,
+    color: "#a3a3cf",
+    abilities: [
+        ["🦴 Bones", "!bones",
+        "Evoca uno scheletro che infligge 9 danni fisici aggiuntivi quando il giocatore potenziato infligge danni. Durata: 24 turni. Effetto cumulabile."],
+
+        ["☠️ Poison Nova", "!poison_nova",
+        "Infligge 8-14 danni magici periodici tramite veleno, con durata configurata di 14 turni. Riduce le cure del boss del 50% per 15 turni."],
+
+        ["🩸 Vampirism", "!vampirism",
+        "Gli alleati recuperano salute pari al 50% dei danni fisici e magici inflitti. Durata: 15 turni."]
+    ],
+    tip: "Combina evocazioni e veleno per danneggiare il boss nel tempo."
+}
+
+};
+
+const grid = document.querySelector(
+    "#ultimate-students .student-grid"
+);
+
+if (!grid) return;
+
+Array.from(grid.children).forEach(card => {
+
+    const role = Object.keys(dossiers).find(
+        key => card.textContent.toLowerCase()
+            .includes("!join " + key)
+    );
+
+    if (!role || card.querySelector(".ultimate-abilities")) return;
+
+    const data = dossiers[role];
+
+    const details = document.createElement("details");
+    details.className = "ultimate-abilities";
+    details.style.setProperty("--class-color", data.color);
+
+    details.innerHTML = `
+        <summary>CONSULTA LE ABILITÀ</summary>
+
+        <div class="ability-content">
+
+            <div class="ability-file">
+                CLASSIFIED // COMBAT DATA
+            </div>
+
+            ${data.hp !== null ? `
+                <div class="ability-hp">
+                    ♥ ${data.hp} HP
+                </div>
+            ` : ""}
+
+            ${data.abilities.map(ability => `
+                <div class="ability-entry">
+                    <div class="ability-name">
+                        ${ability[0]}
+                    </div>
+                    <div class="ability-command">
+                        ${ability[1]}
+                    </div>
+                    <div class="ability-description">
+                        ${ability[2]}
+                    </div>
+                </div>
+            `).join("")}
+
+            <div class="ability-tip">
+                💡 STRATEGY TIP<br>
+                ${data.tip}
+            </div>
+
+        </div>
+    `;
+
+    card.appendChild(details);
+
+});
+
+})();
+</script>
 </body>
 </html>
