@@ -885,5 +885,143 @@ rankObserver.observe(
 applyUltimateRanks();
 </script>
 
+<style>
+.rank-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.rank-guide-card {
+  background: #0b0b0e;
+  border: 1px solid var(--rank-color);
+  border-top: 4px solid var(--rank-color);
+  padding: 22px 10px;
+  text-align: center;
+  transition: 0.25s;
+}
+
+.rank-guide-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 20px var(--rank-color);
+}
+
+.rank-guide-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.rank-guide-name {
+  color: var(--rank-color);
+  font-weight: bold;
+  font-size: 12px;
+  letter-spacing: 1px;
+  min-height: 32px;
+}
+
+.rank-guide-points {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+.rank-guide-number {
+  color: #999;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.rank-guide-quote {
+  color: #ff318b;
+  text-align: center;
+  font-style: italic;
+  margin-top: 30px;
+}
+
+@media(max-width: 700px) {
+  .rank-guide-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .rank-guide-card {
+    transition: none;
+  }
+  .rank-guide-card:hover {
+    transform: none;
+  }
+}
+</style>
+
+<script>
+const rankGuideData = [
+  ["New Student", "0–49", "#bcbcbc", "📋"],
+  ["Hope's Peak Student", "50–99", "#83cfff", "🎓"],
+  ["Ultimate Rookie", "100–249", "#8ee5a1", "⚔️"],
+  ["Ultimate Fighter", "250–499", "#c68aff", "🛡️"],
+  ["Ultimate Survivor", "500–999", "#ff85b8", "💗"],
+  ["Ultimate Hope", "1.000–2.499", "#ffffff", "✨"],
+  ["Ultimate Legend", "2.500–4.999", "#ffda78", "👑"],
+  ["Monokuma's Nightmare", "5.000+", "#ff315c", "💀"]
+];
+
+const rankGuideSection = document.createElement("section");
+
+rankGuideSection.id = "ultimate-rank-guide";
+
+rankGuideSection.innerHTML = `
+  <div class="section-code">
+    FILE 02-B // CLASSIFIED STUDENT PROGRESSION
+  </div>
+
+  <h2>◆ Ultimate Rank System</h2>
+
+  <p>
+    Accumula punti, sopravvivi alle punizioni
+    e conquista il tuo titolo Ultimate!
+  </p>
+
+  <div class="rank-guide-grid">
+
+    ${rankGuideData.map((rank, i) => `
+      <div class="rank-guide-card"
+           style="--rank-color:${rank[2]}">
+
+        <div class="rank-guide-icon">
+          ${rank[3]}
+        </div>
+
+        <div class="rank-guide-name">
+          ${rank[0].toUpperCase()}
+        </div>
+
+        <div class="rank-guide-points">
+          ${rank[1]} PT
+        </div>
+
+        <div class="rank-guide-number">
+          RANK ${String(i + 1).padStart(2, "0")}
+        </div>
+
+      </div>
+    `).join("")}
+
+  </div>
+
+  <p class="rank-guide-quote">
+    "Upupupupu... Vediamo chi riuscirà
+    a diventare il mio peggior incubo!"
+  </p>
+
+  <div class="warning-strip"></div>
+`;
+
+document.querySelector(".monokuma-message")
+  .before(rankGuideSection);
+</script>
+
 </body>
 </html>
