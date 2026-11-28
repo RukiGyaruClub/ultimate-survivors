@@ -3781,6 +3781,51 @@ Array.from(grid.children).forEach(card => {
 });
 
 })();
+</script><style>
+#ultimate-students code {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#ultimate-students code:hover {
+    background: #ff318b;
+    color: white;
+    box-shadow: 0 0 10px #ff318b66;
+}
+
+#ultimate-students code.command-copied {
+    background: #173b28;
+    color: #8ee5a1;
+}
+</style>
+
+<script>
+document.addEventListener("click", async function(e) {
+    const cmd = e.target.closest("#ultimate-students code");
+
+    if (!cmd || cmd.dataset.copying) return;
+
+    const original = cmd.textContent.trim();
+
+    if (!original.startsWith("!")) return;
+
+    try {
+        await navigator.clipboard.writeText(original);
+
+        cmd.dataset.copying = "true";
+        cmd.textContent = "✓ COPIATO!";
+        cmd.classList.add("command-copied");
+
+        setTimeout(() => {
+            cmd.textContent = original;
+            cmd.classList.remove("command-copied");
+            delete cmd.dataset.copying;
+        }, 2000);
+
+    } catch (error) {
+        alert("Comando da copiare: " + original);
+    }
+});
 </script>
 </body>
 </html>
