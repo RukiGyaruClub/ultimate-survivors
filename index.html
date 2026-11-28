@@ -754,5 +754,56 @@ setInterval(loadLeaderboard, 30000);
 
 </script>
 
+<script>
+const monokumaQuotes = [
+  "Upupupupu... Pensavate davvero di poter sopravvivere tutti? Che adorabili illusi!",
+
+  "La speranza è così carina... soprattutto quando va in frantumi!",
+
+  "Oh? Un nuovo studente? Benvenuto nel tuo peggior incubo!",
+
+  "Non preoccuparti per la classifica. Preoccupati di sopravvivere!",
+
+  "Essere ultimi in classifica dev'essere terribile. Upupupupu!",
+
+  "Che noia! Nessuno vuole essere punito oggi?",
+
+  "Il lavoro di squadra è meraviglioso... finché qualcuno non rovina tutto!",
+
+  "Ti senti un Ultimate? Dimostramelo, piccolo presuntuoso!",
+
+  "La disperazione è molto più divertente della speranza!",
+
+  "Hai perso contro un orsacchiotto? Che imbarazzo!",
+
+  "Il primo posto non ti salverà dalla prossima punizione!",
+
+  "Coraggio, studenti! Il vostro adorabile preside vi aspetta!",
+
+  "Ruki pensa di potermi sconfiggere? Che tenero!",
+
+  "Una vittoria non significa niente. Voglio vedervi soffrire ancora!",
+
+  "Avete scelto la classe giusta? Troppo tardi per pentirvene!",
+
+  "Benvenuti al Gyaru Club! Il rosa è il colore perfetto per la disperazione!",
+
+  "Non dimenticate di sorridere durante la vostra esecuzione!",
+
+  "Il vero premio sono i traumi che abbiamo accumulato lungo il percorso!",
+
+  "State ancora guardando la classifica? Andate a combattere, scansafatiche!",
+
+  "Ding dong, bing bong! È arrivato il momento della prossima punizione!"
+];
+
+const randomQuote = monokumaQuotes[
+  Math.floor(Math.random() * monokumaQuotes.length)
+];
+
+document.querySelector(".monokuma-message .dialogue")
+  .textContent = '"' + randomQuote + '"';
+</script>
+
 </body>
 </html>
