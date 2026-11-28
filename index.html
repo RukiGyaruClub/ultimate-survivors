@@ -1562,5 +1562,471 @@ studentSection.querySelectorAll(".student-copy")
 })();
 </script>
 
+<style>
+#student-id-card {
+  scroll-margin-top: 180px;
+}
+
+.student-search-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 25px 0;
+}
+
+#student-search-input {
+  flex: 1;
+  min-width: 160px;
+  padding: 15px;
+  background: #0b0b0e;
+  border: 1px solid #ff318b;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+#student-search-button {
+  background: #ff318b;
+  color: #000;
+  border: none;
+  padding: 15px 25px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.personal-student-card {
+  background: linear-gradient(135deg, #21151f, #0b0b0e);
+  border: 2px solid #ff318b;
+  padding: 25px;
+  margin-top: 20px;
+  box-shadow: 0 0 20px #ff318b22;
+}
+
+.personal-student-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.personal-student-header img {
+  width: 85px;
+  height: 85px;
+  object-fit: contain;
+  padding: 10px;
+  border: 1px solid #ff318b;
+  background: #17171d;
+}
+
+.personal-student-label {
+  color: #aaa;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.personal-student-name {
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 32px;
+  color: white;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+
+.personal-student-rank {
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.personal-student-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 25px 0;
+}
+
+.personal-stat {
+  background: #17171d;
+  border-bottom: 2px solid #ff318b;
+  padding: 15px 5px;
+  text-align: center;
+}
+
+.personal-stat strong {
+  display: block;
+  font-family: Impact, sans-serif;
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.personal-stat span {
+  color: #bbb;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.student-progress-track {
+  height: 16px;
+  background: #303036;
+  border: 1px solid #555;
+  margin: 15px 0;
+  overflow: hidden;
+}
+
+.student-progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    #ff318b,
+    #ff318b 12px,
+    #c91867 12px,
+    #c91867 24px
+  );
+  box-shadow: 0 0 12px #ff318b;
+  transition: width 0.5s;
+}
+
+.student-progress-info {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #ff85b8;
+  font-size: 12px;
+}
+
+.personal-monokuma-quote {
+  border-left: 3px solid #ff318b;
+  background: #ff318b0a;
+  padding: 15px;
+  margin-top: 25px;
+  color: #ddd;
+  font-style: italic;
+  line-height: 1.7;
+}
+
+.student-search-error {
+  color: #ff6464;
+  padding: 20px;
+  border: 1px dashed #ff6464;
+}
+
+@media(max-width: 600px) {
+  .personal-student-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .personal-student-card {
+    padding: 15px;
+  }
+
+  .personal-student-name {
+    font-size: 25px;
+  }
+}
+</style>
+
+<script>
+(() => {
+
+  if (document.querySelector("#student-id-card")) return;
+
+  const ranks = [
+    {min: 0, name: "New Student", color: "#bcbcbc"},
+    {min: 50, name: "Hope's Peak Student", color: "#83cfff"},
+    {min: 100, name: "Ultimate Rookie", color: "#8ee5a1"},
+    {min: 250, name: "Ultimate Fighter", color: "#c68aff"},
+    {min: 500, name: "Ultimate Survivor", color: "#ff85b8"},
+    {min: 1000, name: "Ultimate Hope", color: "#ffffff"},
+    {min: 2500, name: "Ultimate Legend", color: "#ffda78"},
+    {min: 5000, name: "Monokuma's Nightmare", color: "#ff315c"}
+  ];
+
+  const section = document.createElement("section");
+
+  section.id = "student-id-card";
+
+  section.innerHTML = `
+    <div class="section-code">
+      FILE 06 // PERSONAL STUDENT RECORD
+    </div>
+
+    <h2>◆ Student ID Card</h2>
+
+    <p>
+      Accedi al registro degli studenti della
+      Hope's Peak Academy e consulta i tuoi progressi.
+    </p>
+
+    <div class="student-search-box">
+
+      <input
+        id="student-search-input"
+        type="text"
+        placeholder="Inserisci il tuo username Twitch..."
+        autocomplete="off"
+      >
+
+      <button id="student-search-button">
+        CERCA STUDENTE
+      </button>
+
+    </div>
+
+    <div id="student-search-result"></div>
+
+    <div class="warning-strip"></div>
+  `;
+
+  document.querySelector("#ultimate-rank-guide")
+    .before(section);
+
+  const input = section.querySelector("#student-search-input");
+
+  const result = section.querySelector("#student-search-result");
+
+  let activeUsername = "";
+
+  function searchStudent() {
+
+    const username = input.value.trim()
+      .replace(/^@/, "").toLowerCase();
+
+    activeUsername = username;
+
+    if (!username) {
+      result.textContent = "";
+      return;
+    }
+
+    const rows = Array.from(
+      document.querySelectorAll("#leaderboard tr")
+    );
+
+    const row = rows.find(row => {
+
+      const cells = row.querySelectorAll("td");
+
+      if (cells.length < 6) return false;
+
+      const nameCell = cells[1].cloneNode(true);
+
+      nameCell.querySelectorAll(".ultimate-rank")
+        .forEach(rank => rank.remove());
+
+      return nameCell.textContent.trim()
+        .toLowerCase() === username;
+
+    });
+
+    if (!row) {
+
+      result.innerHTML = `
+        <div class="student-search-error">
+          ⚠ STUDENT NOT FOUND
+          <br><br>
+          Nessuno studente trovato con questo nickname.
+          Partecipa a una bossfight per entrare nel registro!
+          <br><br>
+          — Monokuma
+        </div>
+      `;
+
+      return;
+    }
+
+    const cells = row.querySelectorAll("td");
+
+    function readNumber(cell) {
+      return Number(
+        cell.textContent.replace(/[^\d]/g, "")
+      ) || 0;
+    }
+
+    const battles = readNumber(cells[2]);
+    const wins = readNumber(cells[3]);
+    const losses = readNumber(cells[4]);
+    const points = readNumber(cells[5]);
+
+    let rankIndex = 0;
+
+    ranks.forEach((rank, i) => {
+      if (points >= rank.min) rankIndex = i;
+    });
+
+    const current = ranks[rankIndex];
+    const next = ranks[rankIndex + 1];
+
+    const progress = next
+      ? Math.max(0, Math.min(100,
+          (points - current.min) /
+          (next.min - current.min) * 100
+        ))
+      : 100;
+
+    const remaining = next
+      ? next.min - points
+      : 0;
+
+    result.innerHTML = `
+      <div class="personal-student-card">
+
+        <div class="personal-student-header">
+
+          <img
+            src="./Logo_of_Hope%2527s_Peak.webp"
+            alt="Hope's Peak Academy"
+          >
+
+          <div>
+            <div class="personal-student-label">
+              REGISTERED STUDENT
+            </div>
+
+            <div class="personal-student-name"></div>
+
+            <div class="personal-student-rank"
+              style="color:${current.color}">
+              ★ ${current.name.toUpperCase()}
+            </div>
+
+            <div class="personal-student-label"
+              style="margin-top:10px;color:#83df9c">
+              STATUS: REGISTERED
+            </div>
+          </div>
+
+        </div>
+
+        <div class="personal-student-stats">
+
+          <div class="personal-stat">
+            <strong style="color:white">
+              ${battles}
+            </strong>
+            <span>BATTAGLIE</span>
+          </div>
+
+          <div class="personal-stat">
+            <strong style="color:#8ee5a1">
+              ${wins}
+            </strong>
+            <span>VITTORIE</span>
+          </div>
+
+          <div class="personal-stat">
+            <strong style="color:#ff6464">
+              ${losses}
+            </strong>
+            <span>SCONFITTE</span>
+          </div>
+
+          <div class="personal-stat">
+            <strong style="color:#ff318b">
+              ${points}
+            </strong>
+            <span>PUNTI</span>
+          </div>
+
+        </div>
+
+        <div class="personal-student-label">
+          ${next
+            ? "NEXT RANK // " + next.name.toUpperCase()
+            : "MAXIMUM RANK ACHIEVED"}
+        </div>
+
+        <div class="student-progress-track">
+          <div class="student-progress-fill"
+            style="width:${progress}%">
+          </div>
+        </div>
+
+        <div class="student-progress-info">
+
+          <span>
+            ${points} ${next ? "/ " + next.min : ""} PT
+          </span>
+
+          <span>
+            ${next
+              ? remaining + " PT MANCANTI"
+              : "RANGO MASSIMO RAGGIUNTO!"}
+          </span>
+
+        </div>
+
+        <div class="personal-monokuma-quote">
+
+          ${next
+            ? '"Ohhh, sei ancora qui? Che delusione! Vediamo quanto durerai... Upupupupu!"'
+            : '"Hai raggiunto il rango massimo?! Questo non era previsto dal regolamento!"'}
+
+          <br>— Monokuma
+
+        </div>
+
+      </div>
+    `;
+
+    result.querySelector(".personal-student-name")
+      .textContent = username.toUpperCase();
+
+  }
+
+  section.querySelector("#student-search-button")
+    .addEventListener("click", searchStudent);
+
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") searchStudent();
+  });
+
+  const leaderboard = document.querySelector("#leaderboard");
+
+  if (leaderboard) {
+
+    const observer = new MutationObserver(() => {
+
+      if (
+        activeUsername &&
+        input.value.trim().replace(/^@/, "")
+          .toLowerCase() === activeUsername
+      ) {
+        searchStudent();
+      }
+
+    });
+
+    observer.observe(leaderboard, {
+      childList: true,
+      subtree: true
+    });
+
+  }
+
+  const menu = document.querySelector(".ehandbook-buttons");
+
+  if (menu) {
+
+    const button = document.createElement("button");
+
+    button.className = "ehandbook-button";
+    button.textContent = "▣ STUDENT ID";
+
+    button.addEventListener("click", () => {
+
+      section.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+    });
+
+    menu.appendChild(button);
+
+  }
+
+})();
+</script>
+
 </body>
 </html>
