@@ -2956,5 +2956,247 @@ studentSection.querySelectorAll(".student-copy")
 })();
 </script>
 
+<style>
+#academy-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background:
+    repeating-conic-gradient(
+      #111116 0% 25%,
+      #0b0b0e 0% 50%
+    ) 0 0 / 60px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 25px;
+  box-sizing: border-box;
+  transition: opacity 0.7s, transform 0.7s;
+}
+
+#academy-intro.intro-exit {
+  opacity: 0;
+  transform: scale(1.05);
+  pointer-events: none;
+}
+
+.intro-content {
+  width: 100%;
+  max-width: 700px;
+  text-align: center;
+  margin: auto;
+  animation: introAppear 0.8s ease-out;
+}
+
+.intro-warning {
+  height: 14px;
+  margin: 20px 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    #ff318b 0px,
+    #ff318b 15px,
+    #08080b 15px,
+    #08080b 30px
+  );
+}
+
+.intro-classified {
+  color: #ff318b;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+.intro-monokuma {
+  width: 230px;
+  max-width: 55%;
+  max-height: 30vh;
+  object-fit: contain;
+  margin: 20px auto;
+  filter: drop-shadow(0 0 20px #ff318b88);
+  animation: introFloat 3s ease-in-out infinite;
+}
+
+.intro-title {
+  color: #ff318b;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: clamp(30px, 6vw, 65px);
+  line-height: 1.1;
+  letter-spacing: 2px;
+  text-shadow: 3px 3px #000;
+}
+
+.intro-brand {
+  color: #aaa;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin: 20px 0;
+}
+
+.intro-dialogue {
+  color: #eee;
+  background: #18151c;
+  border-left: 4px solid #ff318b;
+  padding: 18px;
+  font-size: 15px;
+  line-height: 1.7;
+  font-style: italic;
+  margin: 20px 0;
+}
+
+#enter-academy {
+  background: #ff318b;
+  border: 2px solid #ff318b;
+  color: #08080b;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 23px;
+  letter-spacing: 3px;
+  padding: 18px 35px;
+  width: 100%;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+#enter-academy:hover {
+  background: #08080b;
+  color: #ff318b;
+  box-shadow: 0 0 30px #ff318b88;
+}
+
+.intro-footer {
+  color: #888;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 18px;
+}
+
+@keyframes introFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes introAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  #academy-intro,
+  .intro-content,
+  .intro-monokuma {
+    animation: none;
+    transition: none;
+  }
+}
+</style>
+
+<script>
+(() => {
+
+  try {
+    if (sessionStorage.getItem(
+      "academyIntroSeen"
+    ) === "yes") return;
+  } catch (error) {}
+
+  if (document.querySelector(
+    "#academy-intro"
+  )) return;
+
+  const intro = document.createElement("div");
+
+  intro.id = "academy-intro";
+
+  intro.innerHTML = `
+
+    <div class="intro-content">
+
+      <div class="intro-warning"></div>
+
+      <div class="intro-classified">
+        ⚠ RESTRICTED ACCESS — FILE 00 ⚠
+      </div>
+
+      <img
+        class="intro-monokuma"
+        src="./pngaaa.com-1409284.png"
+        alt="Monokuma"
+      >
+
+      <div class="intro-title">
+        WELCOME TO<br>
+        HOPE'S PEAK ACADEMY
+      </div>
+
+      <div class="intro-brand">
+        RUKI-WAN'S GYARU CLUB PRESENTS
+      </div>
+
+      <div class="intro-dialogue">
+        «Benvenuti, miei adorabili studenti!
+        Siete pronti a mettere alla prova
+        la vostra speranza?
+        Upupupupu!»
+        <br>— Monokuma
+      </div>
+
+      <button id="enter-academy" type="button">
+        ▶ ENTER THE ACADEMY
+      </button>
+
+      <div class="intro-footer">
+        YOUR KILLING GAME IS ABOUT TO BEGIN...
+      </div>
+
+      <div class="intro-warning"></div>
+
+    </div>
+
+  `;
+
+  const previousOverflow =
+    document.body.style.overflow;
+
+  document.body.style.overflow = "hidden";
+
+  document.body.appendChild(intro);
+
+  intro.querySelector("#enter-academy")
+    .addEventListener("click", () => {
+
+      try {
+        sessionStorage.setItem(
+          "academyIntroSeen", "yes"
+        );
+      } catch (error) {}
+
+      intro.classList.add("intro-exit");
+
+      setTimeout(() => {
+
+        intro.remove();
+
+        document.body.style.overflow =
+          previousOverflow;
+
+      }, 700);
+
+    });
+
+})();
+</script>
+
 </body>
 </html>
