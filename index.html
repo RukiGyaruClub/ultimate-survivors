@@ -3873,5 +3873,229 @@ document.addEventListener("click", async function(e) {
     }
 });
 </script>
+  <style>
+#ultimate-credits {
+    max-width: 1100px;
+    margin: 35px auto;
+    padding: 25px;
+    background: #111116;
+    border: 1px solid #ff318b;
+    box-sizing: border-box;
+}
+
+.credits-file {
+    color: #888;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.credits-title {
+    color: #ff318b;
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: 36px;
+    letter-spacing: 3px;
+    margin: 12px 0 25px;
+}
+
+.credits-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.credits-card {
+    background: #1a161f;
+    border-left: 3px solid #ff318b;
+    padding: 20px;
+    color: #ddd;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.credits-card h3 {
+    color: #ff318b;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin: 0 0 12px;
+}
+
+.credits-card a {
+    color: #ff85bd;
+    text-decoration: none;
+}
+
+.credits-card a:hover {
+    text-decoration: underline;
+}
+
+.credits-thanks {
+    text-align: center;
+    margin-top: 25px;
+    color: #ddd;
+    font-style: italic;
+}
+
+.credits-thanks img {
+    display: block;
+    width: 110px;
+    margin: 15px auto;
+    filter: drop-shadow(0 0 12px #ff318b66);
+}
+
+.credits-disclaimer {
+    color: #999;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 25px;
+}
+
+.credits-warning {
+    height: 10px;
+    margin-top: 20px;
+    background: repeating-linear-gradient(
+        -45deg,
+        #ff318b 0px,
+        #ff318b 12px,
+        #08080b 12px,
+        #08080b 24px
+    );
+}
+
+@media(max-width: 600px) {
+    .credits-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<script>
+(() => {
+
+    const oldCredits = document.querySelector("#ultimate-credits");
+    if (oldCredits) oldCredits.remove();
+
+    const credits = document.createElement("section");
+    credits.id = "ultimate-credits";
+
+    credits.innerHTML = `
+
+        <div class="credits-file">
+            FILE 10 // CLASSIFIED PROJECT DATA
+        </div>
+
+        <div class="credits-title">
+            PROJECT CREDITS
+        </div>
+
+        <div class="credits-grid">
+
+            <div class="credits-card">
+                <h3>🎀 PROJECT CREATOR</h3>
+                <strong>Ruki-wan</strong><br>
+                Ideazione, direzione creativa,
+                personalizzazione del minigioco
+                e gestione della community.
+                <br><br>
+
+                <a href="https://www.twitch.tv/rukiwanwan"
+                   target="_blank" rel="noopener noreferrer">
+                    Twitch
+                </a>
+
+                &nbsp; ♡ &nbsp;
+
+                <a href="https://x.com/Rukiwanwanvt"
+                   target="_blank" rel="noopener noreferrer">
+                    Twitter / X
+                </a>
+            </div>
+
+            <div class="credits-card">
+                <h3>🐻 ORIGINAL FRANCHISE</h3>
+                <strong>Danganronpa</strong><br>
+                Spike Chunsoft<br><br>
+                Personaggi, universo narrativo
+                e identità visiva originale.
+            </div>
+
+            <div class="credits-card">
+                <h3>🎨 SPRITE & VISUAL ASSETS</h3>
+
+                <strong>
+                    <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2380184857"
+                       target="_blank" rel="noopener noreferrer">
+                        POTTERZILLA
+                    </a>
+                </strong>
+
+                <br>
+                Danganronpa Avatar Pack
+                <br>
+                Steam Workshop — Stream Avatars
+
+                <br><br>
+
+                Un ringraziamento speciale per
+                la creazione del pacchetto di avatar
+                utilizzato in Ultimate Survivors. ♡
+            </div>
+
+            <div class="credits-card">
+                <h3>🎮 POWERED BY</h3>
+                Stream Avatars<br>
+                Streamer.bot<br>
+                Supabase<br>
+                GitHub Pages
+            </div>
+
+        </div>
+
+        <div class="credits-thanks">
+
+            <img src="./pngaaa.com-1409284.png"
+                 alt="Monokuma">
+
+            <strong>SPECIAL THANKS</strong>
+
+            <br><br>
+
+            A tutti gli studenti del Gyaru Club
+            che rendono possibile questa avventura!
+
+            <br><br>
+
+            «Grazie per partecipare al mio adorabile
+            Killing Game! Upupupupu!»
+
+            <br>— Monokuma
+
+        </div>
+
+        <div class="credits-disclaimer">
+            Ultimate Survivors è un fan project
+            non ufficiale e non affiliato a Spike Chunsoft.
+            <br>
+            I personaggi e gli asset originali
+            appartengono ai rispettivi titolari dei diritti.
+            <br>
+            Le attribuzioni degli altri asset
+            sono in aggiornamento.
+        </div>
+
+        <div class="credits-warning"></div>
+
+    `;
+
+    const footer = document.querySelector("footer");
+
+    if (footer) {
+        footer.before(credits);
+    } else {
+        document.body.appendChild(credits);
+    }
+
+})();
+</script>
 </body>
 </html>
