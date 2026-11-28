@@ -2477,5 +2477,484 @@ studentSection.querySelectorAll(".student-copy")
 })();
 </script>
 
+<style>
+.achievement-panel {
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 2px solid #ff318b;
+}
+
+.achievement-heading {
+  color: #ff318b;
+  font-family: Impact, "Arial Black", sans-serif;
+  font-size: 26px;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.achievement-counter {
+  color: #ff85b8;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+.achievement-progress {
+  height: 10px;
+  background: #303036;
+  margin-bottom: 25px;
+  overflow: hidden;
+}
+
+.achievement-progress-fill {
+  height: 100%;
+  background: #ff318b;
+  box-shadow: 0 0 12px #ff318b;
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.achievement-card {
+  position: relative;
+  background: linear-gradient(
+    145deg, #21151f, #101014
+  );
+  border: 1px solid var(--medal-color);
+  padding: 20px 10px;
+  text-align: center;
+  transition: 0.25s;
+}
+
+.achievement-card.unlocked:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 18px var(--medal-color);
+}
+
+.achievement-card.locked {
+  background: #15151a;
+  border-color: #414148;
+}
+
+.achievement-card.locked .achievement-icon {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.achievement-icon {
+  font-size: 38px;
+  margin: 10px 0 15px;
+}
+
+.achievement-name {
+  font-family: Impact, "Arial Black", sans-serif;
+  color: var(--medal-color);
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.achievement-card.locked .achievement-name {
+  color: #888;
+}
+
+.achievement-description {
+  color: #bbb;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 12px 0;
+  min-height: 36px;
+}
+
+.achievement-state {
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #8ee5a1;
+}
+
+.achievement-card.locked .achievement-state {
+  color: #888;
+}
+
+.achievement-rarity {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--medal-color);
+}
+
+.achievement-mini-track {
+  background: #303036;
+  height: 5px;
+  margin: 12px 0 8px;
+}
+
+.achievement-mini-fill {
+  height: 100%;
+  background: var(--medal-color);
+}
+
+.achievement-mini-count {
+  color: #aaa;
+  font-size: 10px;
+}
+
+.achievement-monokuma {
+  margin-top: 25px;
+  border-left: 3px solid #ff318b;
+  background: #ff318b0a;
+  padding: 15px;
+  color: #ddd;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+@media(max-width: 700px) {
+  .achievement-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width: 360px) {
+  .achievement-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<script>
+(() => {
+
+  const result = document.querySelector(
+    "#student-search-result"
+  );
+
+  if (!result) return;
+
+  const medals = [
+
+    {
+      name: "Welcome to Hope's Peak",
+      icon: "🎓",
+      description: "Partecipa alla tua prima battaglia.",
+      stat: "battles",
+      goal: 1,
+      rarity: "COMMON",
+      color: "#bcbcbc"
+    },
+
+    {
+      name: "First Blood",
+      icon: "🩸",
+      description: "Vinci la tua prima battaglia.",
+      stat: "wins",
+      goal: 1,
+      rarity: "COMMON",
+      color: "#bcbcbc"
+    },
+
+    {
+      name: "Welcome to Despair",
+      icon: "💔",
+      description: "Subisci la tua prima sconfitta.",
+      stat: "losses",
+      goal: 1,
+      rarity: "COMMON",
+      color: "#bcbcbc"
+    },
+
+    {
+      name: "Class Trial Veteran",
+      icon: "⚔️",
+      description: "Partecipa a 10 battaglie.",
+      stat: "battles",
+      goal: 10,
+      rarity: "RARE",
+      color: "#83cfff"
+    },
+
+    {
+      name: "Hope Never Dies",
+      icon: "🏆",
+      description: "Ottieni 5 vittorie.",
+      stat: "wins",
+      goal: 5,
+      rarity: "RARE",
+      color: "#83cfff"
+    },
+
+    {
+      name: "Despair Collector",
+      icon: "💀",
+      description: "Subisci 5 sconfitte.",
+      stat: "losses",
+      goal: 5,
+      rarity: "RARE",
+      color: "#83cfff"
+    },
+
+    {
+      name: "Monokuma's Favorite",
+      icon: "🐻",
+      description: "Partecipa a 25 battaglie.",
+      stat: "battles",
+      goal: 25,
+      rarity: "EPIC",
+      color: "#c68aff"
+    },
+
+    {
+      name: "Unbreakable Hope",
+      icon: "🔥",
+      description: "Ottieni 15 vittorie.",
+      stat: "wins",
+      goal: 15,
+      rarity: "EPIC",
+      color: "#c68aff"
+    },
+
+    {
+      name: "Ultimate Despair",
+      icon: "🖤",
+      description: "Subisci 15 sconfitte.",
+      stat: "losses",
+      goal: 15,
+      rarity: "EPIC",
+      color: "#c68aff"
+    },
+
+    {
+      name: "Rising Star",
+      icon: "⭐",
+      description: "Raggiungi 250 punti.",
+      stat: "points",
+      goal: 250,
+      rarity: "RARE",
+      color: "#83cfff"
+    },
+
+    {
+      name: "Ultimate Elite",
+      icon: "💎",
+      description: "Raggiungi 500 punti.",
+      stat: "points",
+      goal: 500,
+      rarity: "EPIC",
+      color: "#c68aff"
+    },
+
+    {
+      name: "Symbol of Hope",
+      icon: "👑",
+      description: "Raggiungi 1000 punti.",
+      stat: "points",
+      goal: 1000,
+      rarity: "LEGENDARY",
+      color: "#ffda78"
+    },
+
+    {
+      name: "Beyond Despair",
+      icon: "🌟",
+      description: "Raggiungi 2500 punti.",
+      stat: "points",
+      goal: 2500,
+      rarity: "SECRET",
+      color: "#ff318b",
+      secret: true
+    },
+
+    {
+      name: "The Final Verdict",
+      icon: "⚖️",
+      description: "Ottieni 50 vittorie.",
+      stat: "wins",
+      goal: 50,
+      rarity: "SECRET",
+      color: "#ff318b",
+      secret: true
+    },
+
+    {
+      name: "The Bear's Worst Nightmare",
+      icon: "☠️",
+      description: "Raggiungi 5000 punti.",
+      stat: "points",
+      goal: 5000,
+      rarity: "SECRET",
+      color: "#ff318b",
+      secret: true
+    }
+
+  ];
+
+  function addAchievements() {
+
+    const card = result.querySelector(
+      ".personal-student-card"
+    );
+
+    if (!card) return;
+
+    if (card.querySelector(
+      ".achievement-panel"
+    )) return;
+
+    const values = Array.from(
+      card.querySelectorAll(".personal-stat strong")
+    ).map(element =>
+      Number(
+        element.textContent.replace(/[^\d]/g, "")
+      ) || 0
+    );
+
+    if (values.length < 4) return;
+
+    const stats = {
+      battles: values[0],
+      wins: values[1],
+      losses: values[2],
+      points: values[3]
+    };
+
+    const unlockedCount = medals.filter(
+      medal => stats[medal.stat] >= medal.goal
+    ).length;
+
+    const percentage =
+      unlockedCount / medals.length * 100;
+
+    const panel = document.createElement("div");
+
+    panel.className = "achievement-panel";
+
+    panel.innerHTML = `
+
+      <div class="personal-student-label">
+        FILE 07 // CLASSIFIED ACHIEVEMENTS
+      </div>
+
+      <div class="achievement-heading">
+        ◆ MONOKUMA'S SECRET FILES
+      </div>
+
+      <div class="achievement-counter">
+        ${unlockedCount} / ${medals.length}
+        MEDAGLIE SBLOCCATE
+        — ${Math.round(percentage)}%
+      </div>
+
+      <div class="achievement-progress">
+        <div class="achievement-progress-fill"
+          style="width:${percentage}%">
+        </div>
+      </div>
+
+      <div class="achievement-grid">
+
+        ${medals.map(medal => {
+
+          const value = stats[medal.stat];
+
+          const unlocked = value >= medal.goal;
+
+          const hidden = medal.secret && !unlocked;
+
+          const progress = Math.min(
+            100, value / medal.goal * 100
+          );
+
+          return `
+
+            <article
+              class="achievement-card
+                ${unlocked ? "unlocked" : "locked"}"
+              style="--medal-color:${medal.color}">
+
+              <div class="achievement-rarity">
+                ${medal.rarity}
+              </div>
+
+              <div class="achievement-icon">
+                ${hidden ? "🔒" : medal.icon}
+              </div>
+
+              <div class="achievement-name">
+                ${hidden ? "???" : medal.name}
+              </div>
+
+              <div class="achievement-description">
+                ${hidden
+                  ? "Informazioni classificate."
+                  : medal.description}
+              </div>
+
+              ${!hidden ? `
+
+                <div class="achievement-mini-track">
+                  <div class="achievement-mini-fill"
+                    style="width:${progress}%">
+                  </div>
+                </div>
+
+                <div class="achievement-mini-count">
+                  ${Math.min(value, medal.goal)}
+                  / ${medal.goal}
+                </div>
+
+              ` : ""}
+
+              <p class="achievement-state">
+                ${unlocked
+                  ? "✓ SBLOCCATO"
+                  : hidden
+                    ? "🔒 CLASSIFIED"
+                    : "🔒 BLOCCATO"}
+              </p>
+
+            </article>
+
+          `;
+
+        }).join("")}
+
+      </div>
+
+      <div class="achievement-monokuma">
+
+        ${unlockedCount === medals.length
+
+          ? '"TUTTE LE MEDAGLIE?! Pretendo un nuovo regolamento!"'
+
+          : '"Collezionare medaglie non ti salverà dalla disperazione! Ma continua pure... Upupupupu!"'
+
+        }
+
+        <br>— Monokuma
+
+      </div>
+
+    `;
+
+    card.appendChild(panel);
+
+  }
+
+  const observer = new MutationObserver(
+    addAchievements
+  );
+
+  observer.observe(result, {
+    childList: true,
+    subtree: true
+  });
+
+  addAchievements();
+
+})();
+</script>
+
 </body>
 </html>
