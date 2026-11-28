@@ -3198,5 +3198,305 @@ studentSection.querySelectorAll(".student-copy")
 })();
 </script>
 
+<style>
+.ehandbook-sound {
+  background: #21151d;
+  border: 1px solid #ff318b;
+  color: #ff318b;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: 0.25s;
+}
+
+.ehandbook-sound:hover {
+  background: #ff318b;
+  color: #08080b;
+  box-shadow: 0 0 15px #ff318b88;
+}
+
+.ehandbook-sound.muted {
+  border-color: #666;
+  color: #999;
+  background: #17171d;
+}
+</style>
+
+<script>
+(() => {
+
+  if (document.querySelector(
+    ".ehandbook-sound"
+  )) return;
+
+  let soundEnabled = true;
+
+  try {
+    soundEnabled =
+      localStorage.getItem(
+        "academySound"
+      ) !== "off";
+  } catch (error) {}
+
+  let audioContext;
+
+  const monokumaLaugh = new Audio(
+    "./monokuma.ogg"
+  );
+
+  monokumaLaugh.volume = 0.35;
+  monokumaLaugh.preload = "auto";
+
+  // Suoni elettronici
+
+  function playTone(
+    frequency,
+    duration = 0.08,
+    delay = 0,
+    type = "sine"
+  ) {
+
+    if (!soundEnabled) return;
+
+    try {
+
+      const AudioClass =
+        window.AudioContext ||
+        window.webkitAudioContext;
+
+      if (!AudioClass) return;
+
+      if (!audioContext) {
+        audioContext = new AudioClass();
+      }
+
+      if (audioContext.state === "suspended") {
+        audioContext.resume().catch(() => {});
+      }
+
+      const oscillator =
+        audioContext.createOscillator();
+
+      const gain =
+        audioContext.createGain();
+
+      const start =
+        audioContext.currentTime + delay;
+
+      oscillator.type = type;
+      oscillator.frequency.value = frequency;
+
+      gain.gain.setValueAtTime(
+        0.045, start
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.001, start + duration
+      );
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+
+      oscillator.start(start);
+      oscillator.stop(start + duration);
+
+    } catch (error) {
+      console.warn("Audio non disponibile", error);
+    }
+
+  }
+
+  function navigationSound() {
+    playTone(850, 0.06);
+    playTone(1150, 0.08, 0.06);
+  }
+
+  function successSound() {
+    playTone(660, 0.10);
+    playTone(880, 0.10, 0.10);
+    playTone(1320, 0.18, 0.20);
+  }
+
+  function errorSound() {
+    playTone(330, 0.12, 0, "triangle");
+    playTone(180, 0.18, 0.12, "triangle");
+  }
+
+  function downloadSound() {
+    playTone(523, 0.10);
+    playTone(659, 0.10, 0.10);
+    playTone(784, 0.10, 0.20);
+    playTone(1047, 0.25, 0.30);
+  }
+
+  // Pulsante audio
+
+  const menu = document.querySelector(
+    ".ehandbook-inner"
+  );
+
+  if (menu) {
+
+    const soundButton =
+      document.createElement("button");
+
+    soundButton.type = "button";
+    soundButton.className = "ehandbook-sound";
+
+    function updateSoundButton() {
+
+      soundButton.textContent = soundEnabled
+        ? "🔊 SFX ON"
+        : "🔇 SFX OFF";
+
+      soundButton.classList.toggle(
+        "muted", !soundEnabled
+      );
+
+      soundButton.setAttribute(
+        "aria-pressed",
+        String(soundEnabled)
+      );
+
+    }
+
+    soundButton.addEventListener("click", () => {
+
+      soundEnabled = !soundEnabled;
+
+      try {
+
+        localStorage.setItem(
+          "academySound",
+          soundEnabled ? "on" : "off"
+        );
+
+      } catch (error) {}
+
+      if (!soundEnabled) {
+
+        monokumaLaugh.pause();
+        monokumaLaugh.currentTime = 0;
+
+        if (audioContext) {
+          audioContext.close().catch(() => {});
+          audioContext = null;
+        }
+
+      } else {
+
+        navigationSound();
+
+      }
+
+      updateSoundButton();
+
+    });
+
+    updateSoundButton();
+    menu.appendChild(soundButton);
+
+  }
+
+  // Risata all'ingresso
+
+  document.addEventListener("click", event => {
+
+    if (!soundEnabled) return;
+
+    const target = event.target;
+
+    if (target.closest("#enter-academy")) {
+
+      monokumaLaugh.currentTime = 0;
+
+      monokumaLaugh.play().catch(() => {
+        navigationSound();
+      });
+
+      return;
+
+    }
+
+    // Navigazione E-Handbook
+
+    if (target.closest(".ehandbook-button")) {
+      navigationSound();
+      return;
+    }
+
+    // Copia comando
+
+    if (target.closest(".student-copy")) {
+      navigationSound();
+      return;
+    }
+
+    // Download tessera
+
+    if (target.closest(
+      ".student-download-button"
+    )) {
+      downloadSound();
+      return;
+    }
+
+    // Ricerca studente
+
+    if (target.closest(
+      "#student-search-button"
+    )) {
+      studentSearchSound();
+    }
+
+  });
+
+  function studentSearchSound() {
+
+    setTimeout(() => {
+
+      const result = document.querySelector(
+        "#student-search-result"
+      );
+
+      if (!result) return;
+
+      if (result.querySelector(
+        ".personal-student-card"
+      )) {
+
+        successSound();
+
+      } else if (result.querySelector(
+        ".student-search-error"
+      )) {
+
+        errorSound();
+
+      }
+
+    }, 80);
+
+  }
+
+  document.addEventListener(
+    "keydown", event => {
+
+      if (
+        event.key === "Enter" &&
+        event.target.id === "student-search-input"
+      ) {
+        studentSearchSound();
+      }
+
+    }
+  );
+
+})();
+</script>
+
 </body>
 </html>
